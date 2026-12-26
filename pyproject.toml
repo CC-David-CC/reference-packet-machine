@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reference-packet-machine"
+version = "0.1.0"
+description = "Deterministic packet transformations, trace replay and per-consumer credit accounting"
+requires-python = ">=3.11"
+readme = "README.md"
+dependencies = []
+
+[project.scripts]
+packet-machine = "packet_machine.__main__:main"
+
+[tool.setuptools]
+packages = ["packet_machine"]
