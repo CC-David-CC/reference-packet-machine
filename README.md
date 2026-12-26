@@ -7,6 +7,14 @@ keeps observed and predicted contributions from different readers apart.
 
 **Start here** · [Run a shared lookup](#run-a-shared-lookup) · [Check delayed feedback](#delayed-feedback) · [Compare with SSS](#compare-with-sss)
 
+## Run local checks
+
+Run [`bash scripts/check_local.sh`](scripts/check_local.sh) from the checkout
+with Python 3.11 or newer. It runs the [tests](tests/), the semantic credit
+example and a CLI replay. Set `PYTHON` to choose an interpreter. To include
+the SSS routing cross-check, set `SSS_CHECKOUT` to the absolute path of a
+[compatible local checkout](#compare-with-sss). Testing runs locally only.
+
 ## Run a shared lookup
 
 Use Python 3.11 or later. The interpreter, examples and tests use the standard
