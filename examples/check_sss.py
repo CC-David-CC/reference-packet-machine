@@ -1,5 +1,6 @@
 """Replay SSS development panels. The separately checked out SSS is optional."""
 
+import argparse
 from collections import Counter
 import json
 
@@ -7,6 +8,7 @@ from packet_machine import lookup, verify_lookup
 
 
 # Published SSS v3 panels from c4ae706. Pin both membership and serialization.
+STUDY = "dnpa.v3"
 EXPECTED = {
     "practice": "ec94475f6257a6a1159c30ca14b310c2b1551ef69da23400d69586a3aba244aa",
     "validation": "e45aedcf9d1ff17844cb1901c781f83498088bfc70461f01c6abe6a090f43d2e",
@@ -35,7 +37,21 @@ def check(table, *, serial):
     return actual
 
 
+def check_branch(catalog, report):
+    """Bind the replay to one study without counting it as a model evaluation."""
+    matches = [b for b in catalog["branches"] if b["id"] == STUDY]
+    if len(matches) != 1 or matches[0]["level"] != 1 or catalog["baseline"]["id"] == STUDY:
+        raise ValueError("Missing or ambiguous SSS routing branch")
+    if any(report[k]["tables"] != matches[0]["size"] for k in ("heldout", "long")):
+        raise ValueError("Routing panel size differs from the SSS catalog")
+    return matches[0]["level"]
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-catalog", action="store_true",
+                        help="Verify the routing branch in a levels-aware SSS checkout")
+    args = parser.parse_args()
     from sss.suites.ascii_school.dnpa_pairs import contrasts
     from sss.suites.ascii_school.dnpa_routes import routing_panels
     from sss.suites.ascii_school.dnpa_generalization import panel_ids
@@ -66,7 +82,11 @@ def main():
                     raise ValueError("Unexpected response to edit")
                 totals["additional_edits"] += 1
         report[split] = dict(totals)
-    print(json.dumps({"panels": EXPECTED, "verified": report}, indent=2))
+    result = dict(study=STUDY, scope="oracle_replay", panels=EXPECTED, verified=report)
+    if args.check_catalog:
+        from sss.suites.ascii_school.levels import catalog
+        result["level"] = check_branch(catalog(), report)
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

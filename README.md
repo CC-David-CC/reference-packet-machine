@@ -142,3 +142,16 @@ queries under both batched and serial schedules, plus 2,304 additional edits
 in the batched schedule. The second query already supplies the relation edit
 and is counted once. These are deterministic oracle checks. They establish
 agreement with the SSS task definition. They do not score any trained model.
+
+The report identifies the study as `dnpa.v3` and the scope as `oracle_replay`.
+To also check the study and its two separate 192-graph evaluation panels
+against the [SSS level catalog](https://github.com/CC-David-CC/sss/blob/c5abf5eb4c4ea7e7f7e7e1db0ff67b9098b88621/docs/ASCII-LEVELS.md),
+use the SSS checkout at `c5abf5eb4c4ea7e7f7e7e1db0ff67b9098b88621`.
+
+```sh
+PYTHONPATH=/path/to/sss python -BS -m examples.check_sss --check-catalog
+```
+
+SSS owns the frozen 675-question Level 0 validation score. The routing
+study belongs to Level 1. RPM checks the answers and paths in that study
+without reading the private Level 0 bank or adding to its denominator.
